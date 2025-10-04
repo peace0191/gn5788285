@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hanriver & Gangnam Building Real Estate Brokerage</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 100%);
+            color: #ffffff;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #b0b8c1;
+            font-weight: 300;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin: 60px 0 30px 0;
+            font-weight: 600;
+        }
+
+        .residence-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .residence-icon {
+            background: #f59e0b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        th, td {
+            padding: 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #e5e7eb;
+        }
+
+        td {
+            font-size: 1.05rem;
+            color: #d1d5db;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            transition: background 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        #map {
+            width: 100%;
+            height: 500px;
+            border-radius: 16px;
+            margin-top: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .map-tooltip {
+            background: rgba(20, 25, 35, 0.95);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .map-tooltip strong {
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 12px 8px;
+            }
+
+            #map {
+                height: 400px;
+            }
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: rgba(20, 25, 35, 0.95);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .leaflet-popup-tip {
+            background: rgba(20, 25, 35, 0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Hanriver & Gangnam Building<br>Real Estate Brokerage</h1>
+            <p class="subtitle">롯데타워 & 강남빌딩 부동산중개(주) - 오늘의 저렴가 매물 Top 10, 레지던스 Top 3</p>
+        </header>
+
+        <section>
+            <h2 class="section-title">오늘의 저평가 매물 TOP 10 (아파트)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>지역</th>
+                        <th>단지명</th>
+                        <th>전용면적(m²)</th>
+                        <th>층수</th>
+                        <th>시세대비(%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>대치동 대치1동</td>
+                        <td>대치동 SK뷰</td>
+                        <td>84</td>
+                        <td>12</td>
+                        <td>-12</td>
+                    </tr>
+                    <tr>
+                        <td>강남구 대치1동</td>
+                        <td>은마아파트</td>
+                        <td>76</td>
+                        <td>7</td>
+                        <td>-10</td>
+                    </tr>
+                    <tr>
+                        <td>강남구 압구정동</td>
+                        <td>현대아파트</td>
+                        <td>84</td>
+                        <td>15</td>
+                        <td>-11</td>
+                    </tr>
+                    <tr>
+                        <td>송파구 잠실동</td>
+                        <td>잠실엘스</td>
+                        <td>134</td>
+                        <td>20</td>
+                        <td>-10</td>
+                    </tr>
+                    <tr>
+                        <td>강남구 청담동</td>
+                        <td>청담 SK뷰</td>
+                        <td>102</td>
+                        <td>18</td>
+                        <td>-9</td>
+                    </tr>
+                    <tr>
+                        <td>서초구 서초동</td>
+                        <td>서초 그랑자이</td>
+                        <td>84</td>
+                        <td>18</td>
+                        <td>-9</td>
+                    </tr>
+                    <tr>
+                        <td>강남구 삼성동</td>
+                        <td>아이파크</td>
+                        <td>84</td>
+                        <td>22</td>
+                        <td>-8</td>
+                    </tr>
+                    <tr>
+                        <td>서초구 반포동</td>
+                        <td>아크로리버파크</td>
+                        <td>114</td>
+                        <td>25</td>
+                        <td>-7</td>
+                    </tr>
+                    <tr>
+                        <td>송파구 가락동</td>
+                        <td>가락시영</td>
+                        <td>59</td>
+                        <td>5</td>
+                        <td>-13</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <div class="section-title residence-title">
+                <span class="residence-icon">🏢</span>
+                <span>레지던스 Top 3</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>지역</th>
+                        <th>단지명</th>
+                        <th>가격(억)</th>
+                        <th>시세대비(%)</th>
+                        <th>관리비(만)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>송파구 잠실동</td>
+                        <td>롯데월드타워</td>
+                        <td>75</td>
+                        <td>-8</td>
+                        <td>180</td>
+                    </tr>
+                    <tr>
+                        <td>강남구 도곡동</td>
+                        <td>타워팰리스</td>
+                        <td>95</td>
+                        <td>-6</td>
+                        <td>220</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <div id="map"></div>
+        </section>
+    </div>
+
+    <script>
+        // 지도 초기화
+        const map = L.map('map', {
+            center: [37.505, 127.05],
+            zoom: 12,
+            zoomControl: true
+        });
+
+        // OpenStreetMap 타일 추가
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // 매물 데이터
+        const properties = [
+            { name: "대치동 SK뷰", location: "Gangnam gu daechi1 dong", price: "18억 (-12%)", lat: 37.499, lng: 127.060 },
+            { name: "은마아파트", location: "강남구 대치1동", price: "19억 (-10%)", lat: 37.498, lng: 127.066 },
+            { name: "롯데월드타워", location: "송파구 잠실동", price: "75억 (-8%)", lat: 37.513, lng: 127.102 },
+            { name: "청담 SK뷰", location: "강남구 청담동", price: "28억 (-9%)", lat: 37.524, lng: 127.048 },
+            { name: "현대아파트", location: "강남구 압구정동", price: "25억 (-11%)", lat: 37.527, lng: 127.028 },
+            { name: "아크로리버파크", location: "서초구 반포동", price: "35억 (-7%)", lat: 37.508, lng: 126.994 },
+            { name: "잠실엘스", location: "송파구 잠실동", price: "32억 (-10%)", lat: 37.511, lng: 127.082 },
+            { name: "아이파크", location: "강남구 삼성동", price: "27억 (-8%)", lat: 37.508, lng: 127.058 },
+            { name: "가락시영", location: "송파구 가락동", price: "15억 (-13%)", lat: 37.492, lng: 127.118 },
+            { name: "타워팰리스", location: "강남구 도곡동", price: "95억 (-6%)", lat: 37.492, lng: 127.056 },
+            { name: "서초 그랑자이", location: "서초구 서초동", price: "24억 (-9%)", lat: 37.483, lng: 127.013 }
+        ];
+
+        // 마커 추가
+        properties.forEach(prop => {
+            const marker = L.circleMarker([prop.lat, prop.lng], {
+                radius: 8,
+                fillColor: "#3b82f6",
+                color: "#ffffff",
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.8
+            }).addTo(map);
+
+            marker.bindPopup(`
+                <div style="font-family: 'Segoe UI', sans-serif;">
+                    <strong style="font-size: 1.1rem;">${prop.name}</strong><br>
+                    <span style="color: #94a3b8;">${prop.location}</span><br>
+                    <span style="color: #60a5fa; font-weight: 600;">${prop.price}</span>
+                </div>
+            `);
+
+            marker.on('mouseover', function() {
+                this.setStyle({
+                    radius: 12,
+                    fillOpacity: 1
+                });
+            });
+
+            marker.on('mouseout', function() {
+                this.setStyle({
+                    radius: 8,
+                    fillOpacity: 0.8
+                });
+            });
+        });
+    </script>
+</body>
+</html>
